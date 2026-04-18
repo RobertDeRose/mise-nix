@@ -8,6 +8,7 @@ A [Mise](https://github.com/jdx/mise) plugin that brings the power of the [Nix](
 - 🔌 **VSCode extensions** support
 - 🔌 **JetBrains plugins** support
 - 🔌 **Neovim plugins** support
+- ⚡ **Batched installs** for compatible `nix:` tools when multiple tools are installed together
 
 ## Prerequisites
 
@@ -46,6 +47,8 @@ mise install nix:hello@2.12.1
 # Version aliases
 mise install nix:hello@stable
 ```
+
+When multiple compatible `nix:` tools are installed in the same `mise install` invocation, `mise-nix` can batch them into a single `nix build` call via the optional `BackendBatchInstall` hook. Editor/plugin-specific installs still use their existing per-tool fallback paths.
 
 ### Flake References
 

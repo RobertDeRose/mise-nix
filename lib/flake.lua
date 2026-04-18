@@ -173,17 +173,16 @@ function M.get_versions(flake_ref)
   end
 end
 
--- Build a flake reference with security validation
-function M.build(flake_ref, version)
+function M.resolve_build_ref(flake_ref, version)
   local security = require("security")
-  
+
   -- Validate that it's actually a flake reference
   if not M.is_reference(flake_ref) then
     error("Invalid flake reference")
   end
-  
+
   local parsed = M.parse_reference(flake_ref)
-  
+
   -- Security validation for local flakes
   security.validate_local_flake(flake_ref)
 
@@ -205,6 +204,13 @@ function M.build(flake_ref, version)
       build_ref = cleaned_url .. separator .. "rev=" .. version .. "#" .. parsed.attribute
     end
   end
+
+  return build_ref
+end
+
+-- Build a flake reference with security validation
+function M.build(flake_ref, version)
+  local build_ref = M.resolve_build_ref(flake_ref, version)
 
   local env_prefix = platform.get_env_prefix()
   local impure_flag = platform.get_impure_flag()
