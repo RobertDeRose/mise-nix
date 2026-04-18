@@ -11,7 +11,7 @@ Describe "mise-nix plugin"
     It "can install nix:hello@2.12.1 (specific version)"
       When call mise install nix:hello@2.12.1
       The status should be success
-      The output should include "Successfully installed hello@2.12.1"
+      check_directory_structure "nix:hello@2.12.1" "2.12.1"
     End
 
     It "can execute nix:hello@2.12.1"
@@ -25,13 +25,13 @@ Describe "mise-nix plugin"
     It "can install nix:hello (latest version)"
       When call mise install nix:hello
       The status should be success
-      The output should include "Successfully installed hello@"
+      check_directory_structure "nix:hello" "latest"
     End
 
     It "can install nix:hello@stable (version alias)"
       When call mise install nix:hello@stable
       The status should be success
-      The output should include "Successfully installed hello@"
+      check_directory_structure "nix:hello@stable" "stable"
     End
   End
 

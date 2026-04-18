@@ -10,7 +10,17 @@ spec_helper_precheck() {
   # Available functions: info, warn, error, abort, setenv, unsetenv
   # Available variables: VERSION, SHELL_TYPE, SHELL_VERSION
   : minimum_version "0.28.1"
-  
+
+  TEST_HOME="$(mktemp -d /tmp/mise-nix-shellspec.XXXXXX)"
+  export HOME="$TEST_HOME"
+  export XDG_CONFIG_HOME="$TEST_HOME/.config"
+  export XDG_CACHE_HOME="$TEST_HOME/.cache"
+  export XDG_DATA_HOME="$TEST_HOME/.local/share"
+  export MISE_DATA_DIR="$TEST_HOME/.local/share/mise"
+  export MISE_CACHE_DIR="$TEST_HOME/.cache/mise"
+  export MISE_CONFIG_DIR="$TEST_HOME/.config/mise"
+  export MISE_TRUSTED_CONFIG_PATHS="$PWD/mise.toml"
+
   # Note: Environment variables for mise verbosity are set in .shellspec
 }
 
@@ -48,6 +58,21 @@ check_directory_structure() {
     
     # Also check that the final target contains a bin directory with executables
     test -d "$final_target/bin" || return 1
+}
+
+setup_test_mise() {
+    mkdir -p "$HOME/.config/mise" "$HOME/.cache/mise" "$HOME/.local/share/mise"
+    mise trust "$PWD/mise.toml" >/dev/null 2>&1 || true
+    rm -rf "$HOME/.local/share/mise/plugins/nix" 2>/dev/null || true
+    mise plugin link nix "$PWD" --force >/dev/null
+}
+
+cleanup_test_home() {
+    case "$HOME" in
+        /tmp/mise-nix-shellspec.*)
+            rm -rf "$HOME" 2>/dev/null || true
+            ;;
+    esac
 }
 
 # Helper function to clean up nix tools (except essential ones for testing)
@@ -101,10 +126,12 @@ cleanup_test_flake() {
 spec_helper_configure() {
   # Available functions: import, before_each, after_each, before_all, after_all
   : import 'support/custom_matcher'
-  
+
+  before_all 'setup_test_mise'
   # Set up hooks to ensure clean test environment
   before_all 'cleanup_nix_tools'  # Clean up before all tests
   after_all 'cleanup_nix_tools'   # Clean up after all tests
+  after_all 'cleanup_test_home'
   before_each 'cleanup_nix_tools' # Clean up before each test
   after_each 'cleanup_nix_tools'  # Clean up after each test
 }
